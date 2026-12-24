@@ -75,6 +75,22 @@ class GameplayTests(unittest.TestCase):
         )
         self.assertIn("Ending: bad", output)
 
+    def test_undo_restores_inventory_and_visible_choices(self):
+        answers = iter(["2", "1", "1", "1", "u", "u", "u", "q"])
+        output = []
+        adventure.play(input_fn=lambda _: next(answers), output_fn=output.append)
+        self.assertIn("Inventory: lab badge, prism", output)
+        self.assertEqual(output.count("Inventory: lab badge, prism"), 1)
+        self.assertEqual(output.count("Inventory: lab badge"), 4)
+        self.assertIn("Take the badge", output[-3])
+
+    def test_undo_at_start_and_eof_exit_cleanly(self):
+        output = []
+        with patch("builtins.input", side_effect=["u", EOFError]) as reader:
+            adventure.play(input_fn=reader, output_fn=output.append)
+        self.assertIn("There are no moves to undo.", output)
+        self.assertEqual(output[-1], "You quit the adventure.")
+
     def test_collecting_prism_reaches_good_ending(self):
         # Take the badge at reception, collect the prism, then use both to
         # reach the calibrated hackathon room.
