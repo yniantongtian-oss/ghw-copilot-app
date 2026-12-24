@@ -10,8 +10,9 @@ Run with Python 3:
 python3 adventure.py
 ```
 
-Enter the number beside a choice to continue, or enter `q` at any prompt to
-quit.
+Enter a choice number to continue, `u` to step back, or `q` to quit.
+Undo restores the previous room and its inventory. You can backtrack more
+than once before an ending, including after picking up an item.
 
 Run the tests with:
 

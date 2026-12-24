@@ -143,6 +143,7 @@ def play(input_fn=input, output_fn=print):
     """Play the adventure until an ending or the player quits."""
     current = "entrance"
     inventory = set()
+    history = []
 
     while True:
         scene = STORY[current]
@@ -162,15 +163,27 @@ def play(input_fn=input, output_fn=print):
             str(number): choice for number, choice in enumerate(choices, start=1)
         }
         while True:
-            answer = input_fn("Choose a number (or q to quit): ").strip().lower()
+            try:
+                answer = input_fn("Choose a number, u to undo, or q to quit: ").strip().lower()
+            except EOFError:
+                answer = "q"
+            if answer == "u":
+                if not history:
+                    output_fn("There are no moves to undo.")
+                    continue
+                current, inventory = history.pop()
+                break
             if answer == "q":
                 output_fn("You quit the adventure.")
                 return
             if answer in valid_numbers:
                 choice = valid_numbers[answer]
                 break
-            output_fn("Invalid choice. Enter one of the listed numbers or q.")
+            output_fn("Invalid choice. Enter a listed number, u, or q.")
 
+        if answer == "u":
+            continue
+        history.append((current, inventory.copy()))
         if "gives" in choice:
             inventory.add(choice["gives"])
         current = choice["next"]
